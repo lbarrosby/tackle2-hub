@@ -22,6 +22,10 @@ func New(client client.Client) (v *Validator) {
 // Validator jsd validator.
 type Validator struct {
 	manager *jsd.Manager
+	// Shared enables validation of shared api.Document fields.
+	// Set on create only, so documents stored before validation
+	// existed do not block updates.
+	Shared bool
 }
 
 // Validate validates the specified document based on schema.
@@ -64,11 +68,13 @@ func (v *Validator) fields(r any) (fields []*Document) {
 		case Document:
 			fields = append(fields, &d)
 		case *api.Document:
-			if d != nil {
+			if v.Shared && d != nil {
 				fields = append(fields, v.document(d))
 			}
 		case api.Document:
-			fields = append(fields, v.document(&d))
+			if v.Shared {
+				fields = append(fields, v.document(&d))
+			}
 		}
 	}
 	return

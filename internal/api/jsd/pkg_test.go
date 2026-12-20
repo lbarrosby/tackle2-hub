@@ -37,6 +37,10 @@ func TestValidatorFields(t *testing.T) {
 	}
 	v := &Validator{}
 	fields := v.fields(r)
+	g.Expect(len(fields)).To(gomega.Equal(1))
+	g.Expect(fields[0].Schema).To(gomega.Equal("s3"))
+	v.Shared = true
+	fields = v.fields(r)
 	g.Expect(len(fields)).To(gomega.Equal(3))
 	g.Expect(fields[0].Schema).To(gomega.Equal("s1"))
 	g.Expect(fields[0].Content["name"]).To(gomega.Equal("A"))
@@ -56,6 +60,7 @@ func TestValidatorValidate(t *testing.T) {
 		Coordinates *api.Document
 	}
 	v := New(simulator.New())
+	v.Shared = true
 	valid := &Resource{
 		Coordinates: &api.Document{
 			Schema: "cloudfoundry-coordinates",

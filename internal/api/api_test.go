@@ -433,7 +433,9 @@ func TestValidateDocument(t *testing.T) {
 		Coordinates *api.Document
 	}
 	h := BaseHandler{}
-	ctx := &gin.Context{}
+	ctx := &gin.Context{
+		Request: httptest.NewRequest(http.MethodPost, "/", nil),
+	}
 	RichContext(ctx).Client = simulator.New()
 	// valid.
 	err := h.Validate(ctx, &Resource{
@@ -464,6 +466,16 @@ func TestValidateDocument(t *testing.T) {
 	})
 	g.Expect(errors.Is(err, &BadRequestError{})).To(gomega.BeTrue())
 	g.Expect(errors.Is(err, &jsd.NotFound{})).To(gomega.BeFalse())
+	// update: shared documents are not validated.
+	ctx.Request = httptest.NewRequest(http.MethodPut, "/", nil)
+	err = h.Validate(ctx, &Resource{
+		Coordinates: &api.Document{
+			Schema:  "cloudfoundry-coordinates",
+			Content: api.Map{"name": "app"},
+		},
+	})
+	g.Expect(err).To(gomega.BeNil())
+	ctx.Request = httptest.NewRequest(http.MethodPost, "/", nil)
 	// schema inventory cannot be listed.
 	RichContext(ctx).Client = &schemaListFailed{Client: simulator.New()}
 	err = h.Validate(ctx, &Resource{

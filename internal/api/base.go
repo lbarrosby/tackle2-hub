@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net/http"
 	"net/url"
 	"strconv"
 	"strings"
@@ -262,6 +263,7 @@ func (h *BaseHandler) Validate(ctx *gin.Context, r any) (err error) {
 	}
 	rtx := RichContext(ctx)
 	jsdValidator := jsd.New(rtx.Client)
+	jsdValidator.Shared = ctx.Request != nil && ctx.Request.Method == http.MethodPost
 	err = jsdValidator.Validate(r)
 	if err != nil {
 		// An unknown schema name or a document that does not match its
